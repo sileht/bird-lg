@@ -146,7 +146,7 @@ class BirdSocket:
         while code not in END_CODES:
             data = self.__sock.recv(BUFSIZE)
 
-            lines = (lastline + data).split("\n")
+            lines = (lastline + data.decode()).split("\n")
             if len(data) == BUFSIZE:
                 lastline = lines[-1]
                 lines = lines[:-1]
