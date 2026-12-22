@@ -466,7 +466,7 @@ def show_bgpmap():
 
         as_number = app.config["AS_NUMBER"].get(host, None)
         if as_number:
-            node = add_node(as_number, fillcolor="#F5A9A9")
+            add_node(as_number, fillcolor="#F5A9A9")
             edge = add_edge(as_number, nodes[host])
             edge.set_color("red")
             edge.set_style("bold")
