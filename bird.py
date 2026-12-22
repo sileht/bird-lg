@@ -103,7 +103,8 @@ class BirdSocket:
         self.__sock = None
 
     def __connect(self):
-        if self.__sock:  return
+        if self.__sock:
+            return
 
         if not file:
             self.__sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -120,8 +121,10 @@ class BirdSocket:
 
     def close(self):
         if self.__sock:
-            try: self.__sock.close()
-            except: pass
+            try:
+                self.__sock.close()
+            except Exception:
+                pass
             self.__sock = None
 
     def cmd(self, cmd):
