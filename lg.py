@@ -60,7 +60,7 @@ def get_asn_from_as(n):
     asn_zone = app.config.get("ASN_ZONE", "asn.cymru.com")
     try:
         data = resolve("AS%s.%s" % (n, asn_zone) ,"TXT").replace("'","").replace('"','')
-    except:
+    except Exception:
         return " "*5
     return [ field.strip() for field in data.split("|") ]
 
@@ -226,7 +226,7 @@ def whois():
     try:
         asnum = int(query)
         query = "as%d" % asnum
-    except:
+    except Exception:
         m = re.match(r"[\w\d-]*\.(?P<domain>[\d\w-]+\.[\d\w-]+)$", query)
         if m:
             query = query.groupdict()["domain"]
@@ -321,12 +321,12 @@ def traceroute(hosts, proto):
     if proto == "ipv6" and not ipv6_is_valid(q):
         try:
             q = resolve(q, "AAAA")
-        except:
+        except Exception:
             return error_page("%s is unresolvable or invalid for %s" % (q, proto))
     if proto == "ipv4" and not ipv4_is_valid(q):
         try:
             q = resolve(q, "A")
-        except:
+        except Exception:
             return error_page("%s is unresolvable or invalid for %s" % (q, proto))
 
     errors = []
@@ -645,12 +645,12 @@ def show_route(request_type, hosts, proto):
         if proto == "ipv6" and not ipv6_is_valid(expression):
             try:
                 expression = resolve(expression, "AAAA")
-            except:
+            except Exception:
                 return error_page("%s is unresolvable or invalid for %s" % (expression, proto))
         if proto == "ipv4" and not ipv4_is_valid(expression):
             try:
                 expression = resolve(expression, "A")
-            except:
+            except Exception:
                 return error_page("%s is unresolvable or invalid for %s" % (expression, proto))
 
         if mask:
