@@ -677,7 +677,7 @@ def show_route(request_type, hosts, proto):
             detail[host] = add_links(res)
 
     if bgpmap:
-        detail = base64.b64encode(json.dumps(detail))
+        detail = base64.b64encode(json.dumps(detail).encode())
 
     return render_template((bgpmap and 'bgpmap.html' or 'route.html'), detail=detail, command=command, expression=expression, errors=errors)
 
