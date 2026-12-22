@@ -529,7 +529,7 @@ def show_bgpmap():
             graph.add_edge(pydot.Edge(*(_as, _as), label=" %dx" % n, color="grey", fontcolor="grey"))
 
     fmt = request.args.get('fmt', 'png')
-    #response = Response("<pre>" + graph.create_dot() + "</pre>")
+
     if fmt == "png":
         response = Response(graph.create_png(), mimetype='image/png')
     elif fmt == "svg":
@@ -582,7 +582,6 @@ def build_as_tree_from_raw_bird_ouput(host, proto, text):
             else:
                 # ugly hack for good printing
                 path = [ peer_protocol_name ]
-#                path = ["%s\r%s" % (peer_protocol_name, get_as_name(get_as_number_from_protocol_name(host, proto, peer_protocol_name)))]
 
         expr3 = re.search(r'(.*)unreachable\s+\[(\w+)\s+', line)
         if expr3:
