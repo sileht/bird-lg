@@ -104,7 +104,7 @@ def set_session(request_type, hosts, proto, request_args):
     history = session.get("history", [])
 
     # erase old format history
-    if type(history) != type(list()):
+    if type(history) is not type(list()):
         history = []
 
     t = (hosts, proto, request_type, request_args)
