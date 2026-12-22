@@ -397,7 +397,7 @@ def get_as_name(_as):
 
 def get_as_number_from_protocol_name(host, proto, protocol):
     ret, res = bird_command(host, proto, "show protocols all %s" % protocol)
-    re_asnumber = re.search("Neighbor AS:\s*(\d*)", res)
+    re_asnumber = re.search(r"Neighbor AS:\s*(\d*)", res)
     if re_asnumber:
         return re_asnumber.group(1)
     else:
