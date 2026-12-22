@@ -1,4 +1,6 @@
 *.pyc
 *.pyo
+*.log
 lg.cfg
 lgproxy.cfg
+venv

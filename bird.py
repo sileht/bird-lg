@@ -81,7 +81,7 @@ ERROR_CODES = {
     "9002" : "Invalid symbol type",
 }
 
-END_CODES = ERROR_CODES.keys() + SUCCESS_CODES.keys()
+END_CODES = list(ERROR_CODES.keys()) + list(SUCCESS_CODES.keys())
 
 global bird_sockets
 bird_sockets = {}
@@ -103,9 +103,10 @@ class BirdSocket:
         self.__sock = None
 
     def __connect(self):
-        if self.__sock:  return
+        if self.__sock:
+            return
 
-        if not file:
+        if not self.__file:
             self.__sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
             self.__sock.settimeout(3.0)
             self.__sock.connect((self.__host, self.__port))
@@ -120,8 +121,10 @@ class BirdSocket:
 
     def close(self):
         if self.__sock:
-            try: self.__sock.close()
-            except: pass
+            try:
+                self.__sock.close()
+            except Exception:
+                pass
             self.__sock = None
 
     def cmd(self, cmd):
@@ -143,7 +146,7 @@ class BirdSocket:
         while code not in END_CODES:
             data = self.__sock.recv(BUFSIZE)
 
-            lines = (lastline + data).split("\n")
+            lines = (lastline + data.decode()).split("\n")
             if len(data) == BUFSIZE:
                 lastline = lines[-1]
                 lines = lines[:-1]

@@ -26,18 +26,22 @@ import subprocess
 import logging
 from logging.handlers import TimedRotatingFileHandler
 import re
-from urllib2 import urlopen
-from urllib import quote, unquote
+from urllib.request import urlopen
+from urllib.parse import quote, unquote
 import json
 import random
 import argparse
 
-from toolbox import mask_is_valid, ipv6_is_valid, ipv4_is_valid, resolve, save_cache_pickle, load_cache_pickle, unescape
-#from xml.sax.saxutils import escape
+from toolbox import (
+    mask_is_valid,
+    ipv6_is_valid,
+    ipv4_is_valid,
+    resolve
+)
 
 
 import pydot
-from flask import Flask, render_template, jsonify, redirect, session, request, abort, Response, Markup
+from flask import Flask, render_template, jsonify, redirect, session, request, abort, Response
 parser = argparse.ArgumentParser()
 parser.add_argument('-c', dest='config_file', help='path to config file', default='lg.cfg')
 args = parser.parse_args()
@@ -56,7 +60,7 @@ def get_asn_from_as(n):
     asn_zone = app.config.get("ASN_ZONE", "asn.cymru.com")
     try:
         data = resolve("AS%s.%s" % (n, asn_zone) ,"TXT").replace("'","").replace('"','')
-    except:
+    except Exception:
         return " "*5
     return [ field.strip() for field in data.split("|") ]
 
@@ -65,7 +69,7 @@ def add_links(text):
     """Browser a string and replace ipv4, ipv6, as number, with a
     whois link """
 
-    if type(text) in [str, unicode]:
+    if type(text) is str:
         text = text.split("\n")
 
     ret_text = []
@@ -100,7 +104,7 @@ def set_session(request_type, hosts, proto, request_args):
     history = session.get("history", [])
 
     # erase old format history
-    if type(history) != type(list()):
+    if type(history) is not type(list()):
         history = []
 
     t = (hosts, proto, request_type, request_args)
@@ -222,7 +226,7 @@ def whois():
     try:
         asnum = int(query)
         query = "as%d" % asnum
-    except:
+    except Exception:
         m = re.match(r"[\w\d-]*\.(?P<domain>[\d\w-]+\.[\d\w-]+)$", query)
         if m:
             query = query.groupdict()["domain"]
@@ -317,12 +321,12 @@ def traceroute(hosts, proto):
     if proto == "ipv6" and not ipv6_is_valid(q):
         try:
             q = resolve(q, "AAAA")
-        except:
+        except Exception:
             return error_page("%s is unresolvable or invalid for %s" % (q, proto))
     if proto == "ipv4" and not ipv4_is_valid(q):
         try:
             q = resolve(q, "A")
-        except:
+        except Exception:
             return error_page("%s is unresolvable or invalid for %s" % (q, proto))
 
     errors = []
@@ -393,7 +397,7 @@ def get_as_name(_as):
 
 def get_as_number_from_protocol_name(host, proto, protocol):
     ret, res = bird_command(host, proto, "show protocols all %s" % protocol)
-    re_asnumber = re.search("Neighbor AS:\s*(\d*)", res)
+    re_asnumber = re.search(r"Neighbor AS:\s*(\d*)", res)
     if re_asnumber:
         return re_asnumber.group(1)
     else:
@@ -462,7 +466,7 @@ def show_bgpmap():
 
         as_number = app.config["AS_NUMBER"].get(host, None)
         if as_number:
-            node = add_node(as_number, fillcolor="#F5A9A9")
+            add_node(as_number, fillcolor="#F5A9A9")
             edge = add_edge(as_number, nodes[host])
             edge.set_color("red")
             edge.set_style("bold")
@@ -525,7 +529,7 @@ def show_bgpmap():
             graph.add_edge(pydot.Edge(*(_as, _as), label=" %dx" % n, color="grey", fontcolor="grey"))
 
     fmt = request.args.get('fmt', 'png')
-    #response = Response("<pre>" + graph.create_dot() + "</pre>")
+
     if fmt == "png":
         response = Response(graph.create_png(), mimetype='image/png')
     elif fmt == "svg":
@@ -578,7 +582,6 @@ def build_as_tree_from_raw_bird_ouput(host, proto, text):
             else:
                 # ugly hack for good printing
                 path = [ peer_protocol_name ]
-#                path = ["%s\r%s" % (peer_protocol_name, get_as_name(get_as_number_from_protocol_name(host, proto, peer_protocol_name)))]
 
         expr3 = re.search(r'(.*)unreachable\s+\[(\w+)\s+', line)
         if expr3:
@@ -641,12 +644,12 @@ def show_route(request_type, hosts, proto):
         if proto == "ipv6" and not ipv6_is_valid(expression):
             try:
                 expression = resolve(expression, "AAAA")
-            except:
+            except Exception:
                 return error_page("%s is unresolvable or invalid for %s" % (expression, proto))
         if proto == "ipv4" and not ipv4_is_valid(expression):
             try:
                 expression = resolve(expression, "A")
-            except:
+            except Exception:
                 return error_page("%s is unresolvable or invalid for %s" % (expression, proto))
 
         if mask:
@@ -674,7 +677,7 @@ def show_route(request_type, hosts, proto):
             detail[host] = add_links(res)
 
     if bgpmap:
-        detail = base64.b64encode(json.dumps(detail))
+        detail = base64.b64encode(json.dumps(detail).encode())
 
     return render_template((bgpmap and 'bgpmap.html' or 'route.html'), detail=detail, command=command, expression=expression, errors=errors)
 
