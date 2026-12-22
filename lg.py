@@ -69,7 +69,7 @@ def add_links(text):
     """Browser a string and replace ipv4, ipv6, as number, with a
     whois link """
 
-    if type(text) in [str, unicode]:
+    if type(text) is str:
         text = text.split("\n")
 
     ret_text = []
